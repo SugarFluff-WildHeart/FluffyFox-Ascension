@@ -14,27 +14,36 @@ if ! command -v zip >/dev/null 2>&1; then
   exit 1
 fi
 
-node scripts/validate.js
+node "$ROOT_DIR/scripts/validate.js"
 
 ADDON_ID="$(node -e "process.stdout.write(require('./addon.json').id)")"
 ADDON_VERSION="$(node -e "process.stdout.write(require('./addon.json').version)")"
 PACKAGE_NAME="${ADDON_ID}-${ADDON_VERSION}.zip"
 
-rm -rf dist
-mkdir -p dist
+mkdir -p "$ROOT_DIR/dist"
+STAGING_DIR="$(mktemp -d "$ROOT_DIR/dist/.staging.XXXXXX")"
+case "$STAGING_DIR" in
+  "$ROOT_DIR"/dist/.staging.*) ;;
+  *) echo "Unexpected staging path: $STAGING_DIR" >&2; exit 1 ;;
+esac
+trap 'rm -rf "$STAGING_DIR"' EXIT
+cp addon.json "$STAGING_DIR/addon.json"
+cp -R web "$STAGING_DIR/web"
+node scripts/bundle-addon.js "$STAGING_DIR/web/index.html" "$STAGING_DIR/web"
 
-zip -r "dist/${PACKAGE_NAME}" addon.json web -x "*.DS_Store" >/dev/null
+rm -f "$ROOT_DIR/dist/${PACKAGE_NAME}" "$ROOT_DIR/dist/${PACKAGE_NAME}.sha256"
+(cd "$STAGING_DIR" && zip -r "$ROOT_DIR/dist/${PACKAGE_NAME}" addon.json web -x "*.DS_Store" >/dev/null)
 
-echo "Created: dist/${PACKAGE_NAME}"
+echo "Created: $ROOT_DIR/dist/${PACKAGE_NAME}"
 
 if command -v sha256sum >/dev/null 2>&1; then
   (
-    cd dist
+    cd "$ROOT_DIR/dist"
     sha256sum "$PACKAGE_NAME" > "${PACKAGE_NAME}.sha256"
   )
 elif command -v shasum >/dev/null 2>&1; then
   (
-    cd dist
+    cd "$ROOT_DIR/dist"
     shasum -a 256 "$PACKAGE_NAME" > "${PACKAGE_NAME}.sha256"
   )
 else
@@ -42,4 +51,4 @@ else
   exit 1
 fi
 
-cat "dist/${PACKAGE_NAME}.sha256"
+cat "$ROOT_DIR/dist/${PACKAGE_NAME}.sha256"

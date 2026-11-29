@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const VERSION = "0.4.0";
+  const VERSION = "0.4.1";
   const Contract = window.FluffyFoxAscensionContract;
   const Selection = window.FluffyFoxAscensionPlayerSelection.createPlayerSelection();
   const store = { active: "ascension:active-season", season: (id) => `ascension:season:${id}`, tiers: (id) => `ascension:season:${id}:tiers`, categories: (id) => `ascension:season:${id}:categories`, progress: (seasonId, playerId) => `ascension:season:${seasonId}:player:${playerId}:progress` };

@@ -193,6 +193,20 @@ code {
   width: 48px;
 }
 
+.brand-logo {
+  display: block;
+  filter:
+    drop-shadow(
+      0 4px 14px
+      rgba(240, 182, 83, .32)
+    );
+  flex: 0 0 auto;
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+  width: min(180px, 36vw);
+}
+
 
 .brand-copy {
   min-width: 0;

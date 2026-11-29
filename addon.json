@@ -4,16 +4,15 @@
   "name": "FluffyFox Ascension",
   "description": "A server-owned seasonal reward track for Dune Docker Console.",
   "author": "Fluffy Fox",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "type": "ui",
   "entry": {
     "navigation": "FluffyFox Ascension",
     "path": "web/index.html"
   },
-  "permissions": [
-    "players:read",
-    "files:addon-data",
-    "rewards:grant",
-    "players:message"
-  ]
+  "permissions": {
+    "players": ["read", "message"],
+    "files": ["addon-data"],
+    "rewards": ["grant"]
+  }
 }

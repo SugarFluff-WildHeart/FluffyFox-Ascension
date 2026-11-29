@@ -5,7 +5,7 @@
 
   const addonId =
     document.documentElement.dataset.addonId ||
-    "my-dune-addon";
+    "fluffyfox-ascension";
 
 
   const pendingRequests =
@@ -120,6 +120,10 @@
     payload = {}
   ) {
 
+    if (window.parent === window) {
+      return Promise.reject(new Error("Open this addon inside Dune Docker Console."));
+    }
+
     const requestId =
       createRequestId();
 
@@ -218,6 +222,10 @@
     "message",
     event => {
 
+      if (event.source !== window.parent) {
+        return;
+      }
+
       /*
        * When the iframe has an opaque origin, the browser
        * can report the sender origin differently depending
@@ -273,6 +281,14 @@
 
 
       if (!pending) {
+        return;
+      }
+
+
+      if (
+        typeof message.requestId !== "string" ||
+        typeof message.ok !== "boolean"
+      ) {
         return;
       }
 
